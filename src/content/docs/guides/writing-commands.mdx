@@ -127,7 +127,7 @@ commands:
 
 ## Asking before destructive commands
 
-For commands that can't be undone, add a `confirm` helper that asks first. The [examples file](https://github.com/ahoy-cli/ahoy/blob/master/examples/examples.ahoy.yml) has one that also works in scripts and CI, where you answer in advance with `AHOY_CONFIRM_RESPONSE=y`:
+For commands that can't be undone, add a `confirm` helper that asks first. This one also works in scripts and CI, where you answer in advance with `AHOY_CONFIRM_RESPONSE=y`:
 
 ```yaml
 commands:
@@ -143,15 +143,19 @@ commands:
     hide: true
     cmd: |
       if [ -z "${AHOY_CONFIRM_RESPONSE}" ]; then
-        read -r -p ">> $1 [y/N] " AHOY_CONFIRM_RESPONSE
-        RESPONSE_LOWER=$(printf '%s' "${AHOY_CONFIRM_RESPONSE}" | tr '[:upper:]' '[:lower:]')
-        if [ "$RESPONSE_LOWER" != "y" ] && [ "$RESPONSE_LOWER" != "yes" ]; then
-          echo "Cancelled."
-          exit 1
-        fi
+        read -r -p ">> $1 [y/N] " response
       else
-        echo ">> $1 [y/N] ${AHOY_CONFIRM_RESPONSE}"
-        [ "${AHOY_CONFIRM_WAIT_SKIP}" != "1" ] && sleep 3
+        response="${AHOY_CONFIRM_RESPONSE}"
+        echo ">> $1 [y/N] ${response}"
+      fi
+      response=$(printf '%s' "$response" | tr '[:upper:]' '[:lower:]')
+      if [ "$response" != "y" ] && [ "$response" != "yes" ]; then
+        echo "Cancelled."
+        exit 1
+      fi
+      # Answered in advance, so pause for a chance to press Ctrl+C.
+      if [ -n "${AHOY_CONFIRM_RESPONSE}" ] && [ "${AHOY_CONFIRM_WAIT_SKIP}" != "1" ]; then
+        sleep 3
       fi
 ```
 

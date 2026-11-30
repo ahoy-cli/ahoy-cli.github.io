@@ -3,7 +3,7 @@ title: CLI reference
 description: Complete reference for Ahoy command-line options and built-in commands
 ---
 
-import { Badge } from "@astrojs/starlight/components";
+import { Aside, Badge } from "@astrojs/starlight/components";
 
 ## Synopsis
 
@@ -109,7 +109,7 @@ The [examples file](https://github.com/ahoy-cli/ahoy/blob/master/examples/exampl
 AHOY_CONFIRM_RESPONSE=y AHOY_CONFIRM_WAIT_SKIP=1 ahoy db:reset
 ```
 
-[Writing commands](/guides/writing-commands#asking-before-destructive-commands) shows the full version.
+Only `y` or `yes` counts as yes. [Writing commands](/guides/writing-commands#asking-before-destructive-commands) shows the full version.
 
 ## Config file discovery
 
@@ -153,6 +153,13 @@ ahoy k exec mypod -- ls /app       # $@ = "exec mypod -- ls /app"
 ahoy git checkout -- src/main.go   # $@ = "checkout -- src/main.go"
 ```
 
+<Aside type="caution" title="Fixed in v3.0.1">
+  Ahoy v3.0.0 handled these arguments differently. It dropped any flag it didn't recognise, along
+  with the word after it, so `chown -R www-data:www-data .` reached the command as `chown .`
+  ([issue #182](https://github.com/ahoy-cli/ahoy/issues/182)). It also removed every `--`, not just
+  the first ([issue #186](https://github.com/ahoy-cli/ahoy/issues/186)).
+</Aside>
+
 ### Where each token goes
 
 | Typed                              | Read by | Reaches the command as   |
@@ -171,8 +178,8 @@ ahoy git checkout -- src/main.go   # $@ = "checkout -- src/main.go"
 ## Standard streams
 
 Each command uses the same stdin, stdout and stderr as the process that ran
-Ahoy, whether those are a terminal, pipes or files. Ahoy does not read, buffer,
-tee or copy them, so:
+Ahoy, whether those are a terminal, pipes or files. From v3.0.1, Ahoy does not
+read, buffer, tee or copy them, so:
 
 - Interactive commands get a real prompt and readline support when stdin is
   attached to a TTY
@@ -183,7 +190,8 @@ tee or copy them, so:
   sends the command's stderr to the file, unbuffered, while stdout stays on
   the terminal
 
-Exit codes pass through unchanged - see [Exit codes](#exit-codes).
+Ahoy v3.0.0 piped stderr, which broke full-screen tools. See
+[Command execution](/guides/command-execution/#full-screen-tools-and-tui-commands).
 
 ## Shell completion
 
@@ -208,7 +216,7 @@ Use the dedicated plugin at [ahoy-cli/zsh-ahoy](https://github.com/ahoy-cli/zsh-
 | `0`  | Success                                                |
 | `1`  | General error (command failed, config not found, etc.) |
 
-Otherwise Ahoy exits with your command's own exit code.
+If your command fails, Ahoy exits with `1`, whatever exit code the command returned.
 
 ## Environment variables set by Ahoy <Badge text="v3" variant="success" />
 

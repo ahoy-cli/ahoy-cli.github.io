@@ -46,7 +46,7 @@ Every imported file needs its own `ahoyapi: v2` line.
 
 ## Optional imports <Badge text="v2.2.0+" variant="tip" />
 
-Normally Ahoy stops with an error if an imported file is missing. Add `optional: true` and Ahoy skips the command quietly instead. This suits personal or team-only commands that not everyone has:
+Normally Ahoy stops with an error if none of a command's imported files can be found. Add `optional: true` and Ahoy skips the command quietly instead. If some of the files exist, Ahoy keeps the commands from those. This suits personal or team-only commands that not everyone has:
 
 ```yaml
 ahoyapi: v2
