@@ -61,6 +61,13 @@ ahoy k exec mypod -- ls /app       # kubectl gets its --
 ahoy run npm test -- --watch       # npm passes --watch to the test script
 ```
 
+<Aside type="caution" title="Fixed in v3.0.1">
+  Ahoy v3.0.0 dropped any flag it didn't recognise, along with the word after it, and removed every
+  `--`, not just the first. Upgrade if you wrap tools that take flags. See
+  [issue #182](https://github.com/ahoy-cli/ahoy/issues/182) and
+  [issue #186](https://github.com/ahoy-cli/ahoy/issues/186).
+</Aside>
+
 ## Interactive commands
 
 Commands use the same stdin, stdout and stderr as the terminal or script that ran Ahoy. Ahoy doesn't read, buffer or copy them, so a command behaves exactly as if you'd typed it yourself:
@@ -101,8 +108,9 @@ This covers tools built on [Bubble Tea](https://github.com/charmbracelet/bubblet
   v3.0.0, upgrade. See [issue #180](https://github.com/ahoy-cli/ahoy/issues/180).
 </Aside>
 
-Output is not buffered either - a long-running command's output appears as it
-is produced, not in a burst when the command exits.
+Ahoy doesn't buffer output either - a long-running command's output appears as
+the command writes it, not in a burst when Ahoy exits. Some programs buffer
+their own output when it goes to a pipe or file, and Ahoy can't change that.
 
 ## Custom entrypoints
 
@@ -141,7 +149,7 @@ The entrypoint can use these placeholders:
 
 ## Exit codes
 
-Ahoy exits with your command's exit code, so you can chain commands in the shell:
+Ahoy exits with `0` when your command succeeds and `1` when it fails, whatever code the command returned. That's enough to chain commands in the shell:
 
 ```bash
 ahoy test && ahoy deploy
