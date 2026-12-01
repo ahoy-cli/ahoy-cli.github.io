@@ -24,7 +24,7 @@ The `usage` line is what people see when they run `ahoy`, so keep it short and c
 
 ## Arguments
 
-Arguments arrive as normal bash positional parameters. Use `$1`, `$2` and so on for specific ones, or `"$@"` to pass them all through:
+Arguments arrive as normal bash positional parameters:
 
 ```yaml
 commands:
@@ -32,18 +32,29 @@ commands:
     usage: Open a shell in a container
     cmd: docker compose exec $1 bash
 
+  copy:
+    usage: Copy a file between containers
+    cmd: docker compose cp $1 $2
+
   run:
     usage: Run any command in the app container
     cmd: docker compose exec app "$@"
 ```
 
+`$1`, `$2` for specific positions; `$@` to forward everything. The last pattern is great for transparent wrappers:
+
 ```bash
-ahoy shell web
+ahoy run npm test -- --watch
+```
+
+Flags count as arguments. Everything you type after the command name reaches your command as typed, in the same order:
+
+```bash
 ahoy run npm test --watch
 ahoy run chown -R www-data:www-data .
 ```
 
-Flags count as arguments. Everything you type after the command name reaches your command as typed, in the same order. [Command execution](/guides/command-execution#arguments) has the details, including how `--` is handled.
+[Command execution](/guides/command-execution#arguments) has the details, including how `--` is handled.
 
 ## Multi-line scripts
 

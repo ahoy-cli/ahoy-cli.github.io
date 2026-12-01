@@ -112,6 +112,29 @@ Ahoy doesn't buffer output either - a long-running command's output appears as
 the command writes it, not in a burst when Ahoy exits. Some programs buffer
 their own output when it goes to a pipe or file, and Ahoy can't change that.
 
+## Chaining commands
+
+You can call other Ahoy commands from within a command:
+
+```yaml
+commands:
+  ci:
+    usage: Run the full CI pipeline locally
+    cmd: |
+      ahoy install
+      ahoy lint
+      ahoy test
+
+  install:
+    cmd: npm install
+
+  lint:
+    cmd: npm run lint
+
+  test:
+    cmd: npm test
+```
+
 ## Custom entrypoints
 
 By default Ahoy runs each command with `bash -c '{{cmd}}'`. Set `entrypoint` at the top of the file to use a different interpreter:
