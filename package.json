@@ -27,6 +27,6 @@
     "@playwright/test": "^1.65.1",
     "oxfmt": "^0.80",
     "oxlint": "^1.95.0",
-    "typescript": "^6"
+    "typescript": "^7"
   }
 }
