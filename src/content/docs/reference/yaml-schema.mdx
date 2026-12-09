@@ -200,7 +200,7 @@ commands:
     usage: Brief description of what this command does
 ```
 
-Control characters are shown escaped. See [Control characters in config text](#control-characters-in-config-text-).
+`usage` is plain text, and should fit on one line so the command list stays aligned. Control characters are shown escaped. See [Control characters in config text](#control-characters-in-config-text-).
 
 ### `description`
 
@@ -232,7 +232,7 @@ commands:
         ahoy deploy prod
 ```
 
-Control characters are shown escaped. See [Control characters in config text](#control-characters-in-config-text-).
+`description` is plain text, printed as you write it. Line breaks and indentation are kept, but Markdown isn't rendered, so `**bold**` or `# Heading` shows as typed. Simple lists like the one above read fine either way. Control characters are shown escaped. See [Control characters in config text](#control-characters-in-config-text-).
 
 ### `cmd`
 
