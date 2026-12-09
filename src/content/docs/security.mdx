@@ -3,6 +3,8 @@ title: Security
 description: How to report a security problem in Ahoy
 ---
 
+import { Badge } from "@astrojs/starlight/components";
+
 ## Reporting a vulnerability
 
 If you think you've found a security problem in Ahoy, please report it privately through GitHub's form rather than opening a public issue:
@@ -18,6 +20,12 @@ Only the maintainers can see your report. It helps to include:
 Ahoy is maintained by volunteers, so replies are best effort. We'll confirm we've received your report, keep you updated while we work on a fix, and credit you in the advisory unless you'd rather stay anonymous. Please give us 14 days to release a fix before you share details publicly.
 
 The full policy is in [SECURITY.md](https://github.com/ahoy-cli/ahoy/blob/master/SECURITY.md).
+
+## Inspecting an unfamiliar config <Badge text="v3.1.0+" variant="success" />
+
+You can look at the commands in a repository you've just cloned without running them. `ahoy`, `ahoy help`, `ahoy config validate` and shell completion only read the `.ahoy.yml` and the files it imports. A config can't take over those commands, because their names are [reserved](/reference/yaml-schema#reserved-command-names-). Text from the config is shown with [control characters escaped](/reference/yaml-schema#control-characters-in-config-text-), so it can't drive your terminal either.
+
+Running a command does run the config's code, so read what a command does before you run it.
 
 ## Supported versions
 

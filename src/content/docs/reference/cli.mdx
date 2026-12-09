@@ -52,12 +52,13 @@ Checks your `.ahoy.yml` and any imported files for:
 - Unsupported or missing fields
 - Missing import files (not marked `optional: true`)
 - Features that require a newer version of Ahoy
+- Commands and aliases that Ahoy ignores because they use a [reserved name](/reference/yaml-schema#reserved-command-names-) or [contain control characters](/reference/yaml-schema#names-with-control-characters-) <Badge text="v3.1.0+" variant="success" size="small" />
 
 ```bash
 ahoy config validate
 ```
 
-Errors are always shown. Warnings are only shown with `--verbose`. Where it can, the validator suggests a fix.
+The report lists errors and warnings, and where it can, it suggests a fix.
 
 ### `ahoy help`
 

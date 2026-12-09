@@ -147,6 +147,7 @@ entrypoint:
 
 - Template variables are replaced at runtime before execution
 - The final command is executed with the working directory set to the directory containing the YAML file
+- An empty list (`entrypoint: []`) uses the default, the same as leaving `entrypoint` out <Badge text="v3.1.0+" variant="success" size="small" />. Earlier versions crashed on every command
 
 ### `commands`
 
@@ -157,6 +158,29 @@ entrypoint:
 **Description**: Holds all command definitions. Each key is a command name, and its value is that command's settings.
 
 **Validation rule**: This field must be present and contain at least one command.
+
+### Reserved command names <Badge text="v3.1.0+" variant="success" />
+
+These names belong to Ahoy's own commands, so a config can't use them for a top-level command or an alias:
+
+- `help`
+- `config`
+- `completion`
+- `__complete` and `__completeNoDesc`, which shell completion calls
+
+A command or alias with one of these names is ignored, and Ahoy prints a `[warn]` line each time it runs. `ahoy config validate` lists them too. This means `ahoy help` and `ahoy config validate` always run Ahoy's code, even in a repository you've just cloned.
+
+Ahoy matches the text before the first space in a command's key, so `config extra` counts as `config`. Commands in imported files can use these names, because they sit under their parent command.
+
+`init` isn't reserved. A config can still replace `ahoy init` with its own command, as in v2.
+
+<Aside type="caution" title="Upgrading from v3.0">
+  Before v3.1.0, a command named `config` or `help` replaced Ahoy's own. If your config has one, rename it.
+</Aside>
+
+### Names with control characters <Badge text="v3.1.0+" variant="success" />
+
+A command name or alias containing a control character, such as an escape (`\e`), a tab or a newline, is ignored with a warning, because it can't be shown or typed safely.
 
 ## Command definition fields
 
@@ -175,6 +199,8 @@ commands:
   example:
     usage: Brief description of what this command does
 ```
+
+Control characters are shown escaped. See [Control characters in config text](#control-characters-in-config-text-).
 
 ### `description`
 
@@ -205,6 +231,8 @@ commands:
         ahoy deploy dev v1.0.0
         ahoy deploy prod
 ```
+
+Control characters are shown escaped. See [Control characters in config text](#control-characters-in-config-text-).
 
 ### `cmd`
 
@@ -248,6 +276,8 @@ commands:
     cmd: docker-compose up -d
 ```
 
+An alias using a [reserved name](#reserved-command-names-) or containing a [control character](#names-with-control-characters-) is ignored. The command's other aliases still work.
+
 ### `imports`
 
 **Required**: No (but required if `cmd` is not specified)  
@@ -276,6 +306,7 @@ commands:
 - Relative paths are resolved based on the parent YAML file location
 - Commands from the imported files become subcommands under this command
 - Imported files must also use `ahoyapi: v2`
+- If every command in the imported files is ignored for having [control characters in its name](#names-with-control-characters-), Ahoy leaves this command out with a warning instead of stopping <Badge text="v3.1.0+" variant="success" size="small" />
 
 ### `env` <Badge text="v2.3.0+" variant="tip" />
 
@@ -473,6 +504,19 @@ Commands have access to:
 - Later commands override earlier ones
 - Imported commands can be overridden
 - Last definition wins
+- Ahoy's built-in commands can't be overridden, except `init`. See [Reserved command names](#reserved-command-names-)
+
+### Control characters in config text <Badge text="v3.1.0+" variant="success" />
+
+When Ahoy prints text from a config file, it shows control characters as escapes such as `\x1b`, so the text can't drive your terminal. A config can't clear your screen, hide text or write to your clipboard just by being listed. This applies to the command list, `ahoy help`, `ahoy config validate`, Ahoy's warnings and the `--verbose` output.
+
+It covers `usage`, `description`, command names and paths. Newlines and tabs are kept, so multi-line descriptions still format. Characters that reverse the direction of text, and bytes that aren't valid UTF-8, are escaped as well.
+
+What your commands print is unchanged. Ahoy passes the terminal straight to each command, so coloured output, full-screen programs and interactive prompts work as before.
+
+<Aside type="caution" title="ANSI colours in help text">
+  Escape codes in `usage` or `description`, for example to colour help text, now show as plain text like `\x1b[31m`. Remove them from your config.
+</Aside>
 
 ### Environment variable precedence
 
