@@ -25,7 +25,7 @@ The full policy is in [SECURITY.md](https://github.com/ahoy-cli/ahoy/blob/master
 
 You can look at the commands in a repository you've just cloned without running them. `ahoy`, `ahoy help`, `ahoy config validate` and shell completion only read the `.ahoy.yml` and the files it imports. A config can't take over those commands, because their names are [reserved](/reference/yaml-schema#reserved-command-names-). Text from the config is shown with [control characters escaped](/reference/yaml-schema#control-characters-in-config-text-), so it can't drive your terminal either.
 
-Running a command does run the config's code, so read what a command does before you run it.
+Running a command does run the config's code and read the `env` files it lists, so read what a command does before you run it.
 
 ## Supported versions
 

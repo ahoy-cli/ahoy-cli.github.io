@@ -47,7 +47,7 @@ ahoy config init --force       # Overwrite an existing .ahoy.yml
 
 #### `ahoy config validate`
 
-Checks your `.ahoy.yml` and any imported files for:
+Checks your `.ahoy.yml` for:
 
 - Unsupported or missing fields
 - Missing import files (not marked `optional: true`)
@@ -58,7 +58,7 @@ Checks your `.ahoy.yml` and any imported files for:
 ahoy config validate
 ```
 
-The report lists errors and warnings, and where it can, it suggests a fix.
+It checks that imported files exist, but not the commands inside them. The report lists errors and warnings, and where it can, it suggests a fix.
 
 ### `ahoy help`
 
