@@ -25,7 +25,7 @@
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
-    "oxfmt": "^0.81",
+    "oxfmt": "^0.82",
     "oxlint": "^1.96.0",
     "typescript": "^6"
   }
