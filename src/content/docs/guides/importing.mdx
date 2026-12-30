@@ -41,8 +41,22 @@ Now you have `ahoy db backup` and `ahoy db restore`.
 Every imported file needs its own `ahoyapi: v2` line.
 
 <Aside type="note">
-  Import paths are relative to the file that contains them, not to the directory you're in.
+  Import and env file paths start from the directory of your main `.ahoy.yml`, even when they're in an
+  imported file. They don't depend on the directory you're in.
 </Aside>
+
+So if `.ahoy/db.ahoy.yml` imports `.ahoy/backups.ahoy.yml`, it needs the path from the main `.ahoy.yml`:
+
+```yaml
+# .ahoy/db.ahoy.yml
+ahoyapi: v2
+
+commands:
+  backups:
+    usage: Backup commands
+    imports:
+      - ./.ahoy/backups.ahoy.yml # Not ./backups.ahoy.yml
+```
 
 ## Optional imports <Badge text="v2.2.0+" variant="tip" />
 

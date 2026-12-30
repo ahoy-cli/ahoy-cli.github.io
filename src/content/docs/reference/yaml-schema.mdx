@@ -79,7 +79,7 @@ usage: "Collection of commands for the project"
 **Type**: String, Array of Strings, or Array of Strings and Mappings  
 **Default**: None  
 **Implementation**: Processed in `getCommands()` function  
-**Description**: Path(s) to global environment file(s), relative to the YAML file location. Variables defined here are available to every command in this file. Takes a single path or a list.
+**Description**: Path(s) to global environment file(s), relative to the main YAML file's directory. Variables defined here are available to every command in this file. Takes a single path or a list.
 
 **Single environment file (backwards compatible)**:
 
@@ -284,7 +284,7 @@ An alias using a [reserved name](#reserved-command-names-) or containing a [cont
 **Type**: Array of Strings  
 **Default**: None  
 **Implementation**: Processed in `getSubCommands()` function  
-**Description**: List of YAML files to import as subcommands. Paths are relative to the directory containing the current YAML file.
+**Description**: List of YAML files to import as subcommands. Paths are relative to the main YAML file's directory.
 
 ```yaml
 commands:
@@ -303,7 +303,7 @@ commands:
 
 **Implementation details**:
 
-- Relative paths are resolved based on the parent YAML file location
+- Relative paths start from the main YAML file's directory, even in a file that is itself imported
 - Commands from the imported files become subcommands under this command
 - Imported files must also use `ahoyapi: v2`
 - If every command in the imported files is ignored for having [control characters in its name](#names-with-control-characters-), Ahoy leaves this command out with a warning instead of stopping <Badge text="v3.1.0+" variant="success" size="small" />
@@ -314,7 +314,7 @@ commands:
 **Type**: String, Array of Strings, or Array of Strings and Mappings  
 **Default**: None  
 **Implementation**: Processed in command action  
-**Description**: Path(s) to command-specific environment file(s), relative to the YAML file location. Variables defined here override any with the same name from the global env files. Takes a single path or a list.
+**Description**: Path(s) to command-specific environment file(s), relative to the main YAML file's directory. Variables defined here override any with the same name from the global env files. Takes a single path or a list.
 
 **Single environment file (backwards compatible)**:
 
@@ -495,8 +495,7 @@ Commands have access to:
 
 ### File paths
 
-- All paths are relative to the YAML file location
-- Environment file paths are also relative
+- Relative import and environment file paths start from the main YAML file's directory, including those in imported files
 - Import paths should use `./` for current directory
 
 ### Command override rules
