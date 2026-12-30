@@ -59,7 +59,9 @@ Checks your `.ahoy.yml` for:
 ahoy config validate
 ```
 
-It checks that imported files exist, but not the commands inside them. The report lists errors and warnings, and where it can, it suggests a fix.
+The report lists errors and warnings, and where it can, it suggests a fix.
+
+From v3.2.0, it also checks the commands inside imported files, including files that those import, and says which file each problem is in. It exits with `1` if an imported file exists but can't be loaded, such as one with invalid YAML. Older versions only check that imported files exist.
 
 ### `ahoy help`
 
