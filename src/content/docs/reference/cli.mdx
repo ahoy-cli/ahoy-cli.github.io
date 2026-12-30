@@ -53,6 +53,7 @@ Checks your `.ahoy.yml` for:
 - Missing import files (not marked `optional: true`)
 - Features that require a newer version of Ahoy
 - Commands and aliases that Ahoy ignores because they use a [reserved name](/reference/yaml-schema#reserved-command-names-) or [contain control characters](/reference/yaml-schema#names-with-control-characters-) <Badge text="v3.1.0+" variant="success" size="small" />
+- A command's [`dir`](/reference/yaml-schema#dir-) that doesn't exist, or that has no effect because the command uses `imports` <Badge text="v3.2.0+" variant="success" size="small" />
 
 ```bash
 ahoy config validate
@@ -120,7 +121,7 @@ Ahoy looks for its config file in this order:
 2. `.ahoy.yml` in the current directory
 3. `.ahoy.yml` in each parent directory, up to the filesystem root
 
-Commands run from the directory that contains the config file.
+Commands run from the directory that contains the config file, unless they set [`dir`](/reference/yaml-schema#dir-) <Badge text="v3.2.0+" variant="success" size="small" />.
 
 ## Passing arguments to commands
 
@@ -227,5 +228,6 @@ Ahoy adds these variables to every command's environment:
 | ------------------- | --------------------------------- |
 | `AHOY_COMMAND_NAME` | The name of the command being run |
 | `AHOY_CMD`          | Path to the ahoy binary           |
+| `AHOY_CWD`          | The directory you were in when you ran Ahoy, as a path from the main `.ahoy.yml` <Badge text="v3.2.0+" variant="success" size="small" /> |
 
 Any script run through Ahoy can read them.

@@ -146,7 +146,8 @@ entrypoint:
 **Implementation details**:
 
 - Template variables are replaced at runtime before execution
-- The final command is executed with the working directory set to the directory containing the YAML file
+- The final command is executed in the directory containing the main YAML file, or in the command's [`dir`](#dir-) if it's set
+- A relative path to the program, such as `./scripts/run.sh`, starts from the main YAML file's directory even when `dir` is set <Badge text="v3.2.0+" variant="success" size="small" />. If `{{cmd}}` comes first, the command is the program, so its path starts from `dir`
 - An empty list (`entrypoint: []`) uses the default, the same as leaving `entrypoint` out <Badge text="v3.1.0+" variant="success" size="small" />. Earlier versions crashed on every command
 
 ### `commands`
@@ -258,7 +259,35 @@ commands:
 
 - Executed through the configured entrypoint (default is bash)
 - Has access to environment variables from both global and command-specific env files
-- Working directory is set to the directory containing the YAML file
+- Working directory is set to the directory containing the main YAML file, unless [`dir`](#dir-) is set
+
+### `dir` <Badge text="v3.2.0+" variant="success" />
+
+**Required**: No  
+**Type**: String  
+**Default**: The directory containing the main YAML file  
+**Implementation**: Resolved in `commandDir()` when the command runs  
+**Description**: The directory the command runs in.
+
+```yaml
+commands:
+  build-frontend:
+    usage: Build the frontend
+    dir: ./frontend
+    cmd: npm run build
+```
+
+**Technical details**:
+
+- Relative paths start from the main YAML file's directory, including for commands in imported files
+- Absolute paths and paths starting with `~/` also work. Shell variables such as `$HOME` aren't expanded
+- An empty value (`dir: ""`) is the same as leaving `dir` out
+- If the directory doesn't exist, Ahoy prints an error and exits with `1` without running the command
+- Has no effect on a command that uses `imports`, and isn't passed on to the imported commands
+- Doesn't change where `env` and `imports` paths start from
+- Ahoy versions before v3.2.0 ignore `dir` without a warning
+
+To run a command in the directory you call Ahoy from, use [`AHOY_CWD`](/guides/writing-commands#in-the-directory-youre-in).
 
 ### `aliases` <Badge text="v2.2.0+" variant="tip" />
 
@@ -490,6 +519,7 @@ Commands have access to:
 - Variables from command-specific env files
 - `AHOY_COMMAND_NAME` - the name of the command being run (injected by Ahoy) <Badge text="v3" variant="success" size="small" />
 - `AHOY_CMD` - path to the ahoy binary (injected by Ahoy) <Badge text="v3" variant="success" size="small" />
+- `AHOY_CWD` - the directory you ran Ahoy from, relative to the main YAML file's directory (injected by Ahoy) <Badge text="v3.2.0+" variant="success" size="small" />
 
 ## Special considerations
 
