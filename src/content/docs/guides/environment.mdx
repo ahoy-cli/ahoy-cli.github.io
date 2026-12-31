@@ -125,9 +125,15 @@ It always uses forward slashes, including on Windows. If you use `-f` with a con
 <Aside type="note">
   When a command runs another Ahoy command, the second one gets its own `AHOY_CWD`: the directory the
   first command was in when it called Ahoy. To pass on the original directory, use
-  `cd "$AHOY_CWD" && ahoy other-command` in a command that doesn't set `dir`. If you run Ahoy with
-  `-f` from outside the project, the second command needs `-f` too, or it won't find your
-  `.ahoy.yml`.
+  `cd "$AHOY_CWD" && ahoy other-command` in a command that doesn't set `dir`.
+
+  If you run Ahoy with `-f` from outside the project, the second command needs `-f` too, or it won't
+  find your `.ahoy.yml`. Use an absolute path, because a relative one starts from the directory you
+  changed to:
+
+  ```bash
+  cd "$AHOY_CWD" && ahoy -f /path/to/project/.ahoy.yml other-command
+  ```
 </Aside>
 
 ## Keep secrets out of git
