@@ -500,9 +500,8 @@ Commands have access to:
 
 ### Command override rules
 
-- Later commands override earlier ones
-- Imported commands can be overridden
-- Last definition wins
+- When files imported by the same command define the same name, the last file in the list wins. See [Overriding commands](/guides/importing#overriding-commands)
+- A command in the main file doesn't override an imported one, because imported commands are subcommands
 - Ahoy's built-in commands can't be overridden, except `init`. See [Reserved command names](#reserved-command-names-)
 
 ### Control characters in config text <Badge text="v3.1.0+" variant="success" />
