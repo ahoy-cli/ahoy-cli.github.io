@@ -77,33 +77,47 @@ If `local.ahoy.yml` doesn't exist, `ahoy local` just doesn't appear in the list.
 
 ## Overriding commands
 
-When two commands have the same name, the last one defined wins:
-
-```yaml
-# .ahoy/base.ahoy.yml
-ahoyapi: v2
-
-commands:
-  test:
-    usage: Run tests
-    cmd: npm test
-```
+When a command imports several files, and two of them define a command with the same name, the last file in the list wins. Use this to replace a shared command with your project's own version:
 
 ```yaml
 # .ahoy.yml
 ahoyapi: v2
 
 commands:
-  shared:
+  app:
+    usage: App commands
     imports:
       - ./.ahoy/base.ahoy.yml
+      - ./.ahoy/project.ahoy.yml
+```
 
+```yaml
+# .ahoy/base.ahoy.yml
+ahoyapi: v2
+
+commands:
+  lint:
+    usage: Check code style
+    cmd: npm run lint
+
+  test:
+    usage: Run tests
+    cmd: npm test
+```
+
+```yaml
+# .ahoy/project.ahoy.yml
+ahoyapi: v2
+
+commands:
   test:
     usage: Run tests with coverage
     cmd: npm test -- --coverage
 ```
 
-Here the `test` in `.ahoy.yml` replaces the imported one.
+Here `ahoy app test` runs the tests with coverage, and `ahoy app lint` still comes from `base.ahoy.yml`. The whole command is replaced, so nothing from the first `test` is kept.
+
+A command in `.ahoy.yml` doesn't replace an imported one, because imported commands are subcommands. If `.ahoy.yml` also had a `test` command, `ahoy test` and `ahoy app test` would both work.
 
 ## A typical layout
 
