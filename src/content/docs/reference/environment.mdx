@@ -81,14 +81,15 @@ pre-v3.0.1 form parses unchanged: the `env: .env` shorthand, plain lists, empty 
 
 ## Runtime variables <Badge text="v3" variant="success" />
 
-Ahoy adds two variables to every command's environment, whatever your `env` files contain:
+Ahoy adds these variables to every command's environment, whatever your `env` files contain:
 
 | Variable            | Value                             |
 | ------------------- | --------------------------------- |
 | `AHOY_COMMAND_NAME` | The name of the command being run |
 | `AHOY_CMD`          | Path to the ahoy binary           |
+| `AHOY_CWD`          | The directory you were in when you ran Ahoy, as a path from the main `.ahoy.yml` <Badge text="v3.2.0+" variant="success" size="small" /> |
 
-These cannot be overridden by env files.
+These cannot be overridden by env files. The guide has [example values for `AHOY_CWD`](/guides/environment#variables-ahoy-sets-).
 
 ## File format specification
 

@@ -208,6 +208,66 @@ Because `--help` goes to the wrapped tool, use `ahoy help drush` to see Ahoy's h
   anything that takes flags. See [issue #182](https://github.com/ahoy-cli/ahoy/issues/182).
 </Aside>
 
+## Choosing where a command runs <Badge text="v3.2.0+" variant="success" />
+
+Commands normally run in the directory that has your `.ahoy.yml`, wherever you call Ahoy from. There are two ways to change that.
+
+### In a fixed directory
+
+Set `dir` to run a command somewhere else, such as one part of a monorepo:
+
+```yaml
+commands:
+  build-frontend:
+    usage: Build the frontend
+    dir: ./frontend
+    cmd: npm run build
+
+  test-api:
+    usage: Run the API tests
+    dir: ./api
+    cmd: composer test
+```
+
+A relative `dir` starts from the directory of your main `.ahoy.yml`, even for a command in an imported file. Absolute paths and paths starting with `~/` work too. If the directory doesn't exist, the command fails with an error instead of running somewhere else.
+
+`dir` has no effect on a command that uses `imports`. Set it on each imported command instead.
+
+### In the directory you're in
+
+Ahoy sets `AHOY_CWD` to the directory you were in when you ran it, as a path from your main `.ahoy.yml`. Use `cd` to go back there:
+
+```yaml
+commands:
+  here:
+    usage: Run a command in the current directory
+    cmd: cd "$AHOY_CWD" && "$@"
+```
+
+It also works for containers. If your project is mounted at `/app`, this runs npm in the matching directory inside the container:
+
+```yaml
+commands:
+  npm:
+    usage: Run npm in the container, in the current directory
+    cmd: docker compose exec -w "/app/$AHOY_CWD" app npm "$@"
+```
+
+```bash
+cd web/themes/custom
+ahoy npm run build    # Runs in /app/web/themes/custom
+```
+
+Always quote `"$AHOY_CWD"`, in case a directory name has a space in it.
+
+<Aside type="caution" title="Requires v3.2.0">
+  Older versions ignore `dir` without a warning and run the command in the directory that has your
+  `.ahoy.yml`. They don't set `AHOY_CWD` either. If anyone on your team has an older version, use `cd`
+  in the command instead of `dir`.
+</Aside>
+
+[Variables Ahoy sets](/guides/environment#variables-ahoy-sets-) has more on `AHOY_CWD`.
+
 ## Commands with their own env file <Badge text="v2.3.0+" variant="tip" />
 
 Use `env` to load settings for one command:

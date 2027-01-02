@@ -45,6 +45,8 @@ ahoy config init https://...   # Download a custom template
 ahoy config init --force       # Overwrite an existing .ahoy.yml
 ```
 
+If there's already a `.ahoy.yml`, it asks before overwriting it, unless you use `--force`. From v3.2.0, you can also use it to replace a `.ahoy.yml` with mistakes that stop Ahoy from starting.
+
 #### `ahoy config validate`
 
 Checks your `.ahoy.yml` for:
@@ -53,12 +55,21 @@ Checks your `.ahoy.yml` for:
 - Missing import files (not marked `optional: true`)
 - Features that require a newer version of Ahoy
 - Commands and aliases that Ahoy ignores because they use a [reserved name](/reference/yaml-schema#reserved-command-names-) or [contain control characters](/reference/yaml-schema#names-with-control-characters-) <Badge text="v3.1.0+" variant="success" size="small" />
+- A command's [`dir`](/reference/yaml-schema#dir-) that doesn't exist, or that has no effect because the command uses `imports` <Badge text="v3.2.0+" variant="success" size="small" />
 
 ```bash
 ahoy config validate
 ```
 
-It checks that imported files exist, but not the commands inside them. The report lists errors and warnings, and where it can, it suggests a fix.
+The report lists errors and warnings, and where it can, it suggests a fix.
+
+From v3.2.0, it also:
+
+- Checks the commands inside imported files, including files that those import, and says which file each problem is in. Older versions only check that imported files exist.
+- Reports a command name that's defined more than once in the same file as an error. Ahoy only runs the last definition, and older versions don't report the others. Using the same name in different files is fine.
+- Prints its report for a config that stops Ahoy from starting, such as one with invalid YAML, a command with neither `cmd` nor `imports`, or a command whose imports are all missing and that isn't marked `optional: true`. Older versions stop without a report.
+
+It exits with `1` if it finds an error, and `0` if there are only warnings, so you can use it in CI. Anything that stops Ahoy from starting is an error, and so is an imported file that exists but can't be loaded.
 
 ### `ahoy help`
 
@@ -120,7 +131,7 @@ Ahoy looks for its config file in this order:
 2. `.ahoy.yml` in the current directory
 3. `.ahoy.yml` in each parent directory, up to the filesystem root
 
-Commands run from the directory that contains the config file.
+Commands run from the directory that contains the config file, unless they set [`dir`](/reference/yaml-schema#dir-) <Badge text="v3.2.0+" variant="success" size="small" />.
 
 ## Passing arguments to commands
 
@@ -227,5 +238,6 @@ Ahoy adds these variables to every command's environment:
 | ------------------- | --------------------------------- |
 | `AHOY_COMMAND_NAME` | The name of the command being run |
 | `AHOY_CMD`          | Path to the ahoy binary           |
+| `AHOY_CWD`          | The directory you were in when you ran Ahoy, as a path from the main `.ahoy.yml` <Badge text="v3.2.0+" variant="success" size="small" /> |
 
 Any script run through Ahoy can read them.

@@ -3,7 +3,7 @@ title: Command execution
 description: How Ahoy finds and runs your commands
 ---
 
-import { Aside } from "@astrojs/starlight/components";
+import { Aside, Badge } from "@astrojs/starlight/components";
 
 ## Finding your config
 
@@ -12,7 +12,7 @@ When you run a command, Ahoy:
 1. Uses the file given with `--file` (or `-f`), if there is one
 2. Otherwise looks for `.ahoy.yml` in the current directory, then in each parent directory
 3. Changes to the directory that file is in
-4. Runs your command from there
+4. Runs your command from there, or from the command's own [`dir`](/guides/writing-commands#choosing-where-a-command-runs-) if it has one <Badge text="v3.2.0+" variant="success" size="small" />
 
 This means you can run `ahoy` from any subdirectory in your project and it always behaves consistently.
 
@@ -196,6 +196,7 @@ commands:
 
 ## Troubleshooting
 
+- `could not be started in '...'` means Ahoy couldn't run the command at all. The rest of the message says why, such as a `dir` that doesn't exist or an entrypoint program that isn't installed <Badge text="v3.2.0+" variant="success" size="small" />.
 - Run with `--verbose` (before the command name) to see the exact command Ahoy ran.
 - Commands run in a subshell. They get a copy of your environment, but can't change your current directory or set variables in your shell.
 - Quotes can get lost when one command passes arguments to another. Check `--verbose` first, then try swapping single and double quotes. Using `cmd: |` for anything complicated keeps YAML quoting out of the way.
